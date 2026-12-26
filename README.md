@@ -1,485 +1,188 @@
-# 🚀 Enterprise Knowledge Assistant
+# Enterprise Knowledge Assistant
 
-![Enterprise Knowledge Assistant Banner](assets/image.png)
+A RAG-based application that lets users upload PDF documents and ask questions about their content.
 
-<p align="center">
-  <strong>A production-inspired, multi-user Retrieval-Augmented Generation (RAG) system for secure document question answering.</strong>
-</p>
+The system searches the uploaded documents, retrieves relevant information and uses a Large Language Model (LLM) to generate answers based on that information.
 
-<p align="center">
-  Built with FastAPI, Streamlit, Qdrant, hybrid retrieval, BM25, Reciprocal Rank Fusion, CrossEncoder re-ranking, and configurable LLM providers.
-</p>
+## Overview
 
-<p align="center">
+Reading and searching through large documents can take a lot of time. This application makes that process easier by allowing users to interact with their PDF documents through a chat interface.
 
-![Python](https://img.shields.io/badge/Python-3.13-blue?logo=python)
-![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi)
-![Streamlit](https://img.shields.io/badge/Streamlit-FF4B4B?logo=streamlit&logoColor=white)
-![Qdrant](https://img.shields.io/badge/Qdrant-Vector%20Database-success)
-![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white)
-![License](https://img.shields.io/badge/License-MIT-green)
+It uses Retrieval-Augmented Generation (RAG), where relevant information is retrieved from documents before generating an answer.
 
-</p>
+The application includes:
+- PDF upload and document management
+- Semantic and keyword-based search
+- Hybrid retrieval and result re-ranking
+- Context-based answer generation
+- User authentication and document isolation
 
----
+## Key Features
 
-## 🖥️ Application Preview
+### Document Management
+- Upload and manage PDF documents.
+- Extract text and process documents in the background.
+- Track document processing status.
+- Detect duplicate documents.
 
-![Application Preview](assets/preview.png)
+### Intelligent Search
+- Semantic search to find information based on meaning.
+- BM25 for keyword-based search.
+- Hybrid search to combine both methods.
+- CrossEncoder to improve search result ranking.
 
----
+### Question Answering
+- Ask questions about uploaded documents.
+- Generate answers using retrieved document context.
+- Display source references with answers.
+- Support configurable LLM providers.
 
-## 📌 Overview
+### Security
+- JWT-based authentication.
+- Password hashing using Argon2.
+- User-level document access.
+- Sensitive-data detection and protection.
+- Prompt and context injection checks.
 
-**Enterprise Knowledge Assistant** is a production-inspired Retrieval-Augmented Generation (RAG) application designed for question answering over user-uploaded PDF documents.
+### Reliability
+- Background document processing.
+- Query caching and request timeouts.
+- Controlled retries and error handling.
+- API rate limiting and health checks.
 
-Instead of relying only on an LLM's parametric knowledge, the system retrieves relevant information from an isolated document knowledge base and provides that context to the language model before generating an answer.
+## How It Works
 
-The retrieval layer supports multiple strategies:
-
-- Semantic vector search
-- BM25 keyword retrieval
-- Hybrid retrieval
-- Reciprocal Rank Fusion (RRF)
-- CrossEncoder re-ranking
-- Page-level context expansion
-
-The application is built around a **FastAPI backend**, **Streamlit frontend**, and **Qdrant vector database**, with additional controls for authentication, user isolation, rate limiting, observability, caching, background ingestion, and failure handling.
-
-The goal of the project is not simply to demonstrate a basic RAG pipeline, but to explore the engineering considerations involved in building a more reliable and production-oriented document QA system.
-
----
-
-# ⭐ Key Features
-
-### 📄 Document Management
-
-- Upload one or multiple PDF documents
-- Automatic document ingestion and indexing
-- Background PDF processing
-- Document processing status tracking
-- Duplicate document detection using file hashing
-- Search and manage documents
-- Download uploaded documents
-- Delete documents
-- Persistent vector storage using Qdrant
-
-### 🔍 Multi-Strategy Retrieval
-
-- Dense semantic vector search
-- BM25 keyword retrieval
-- Hybrid retrieval
-- Reciprocal Rank Fusion (RRF)
-- CrossEncoder re-ranking
-- Configurable retrieval strategies
-- Page-level context expansion for multi-chunk answers
-
-### 🤖 Grounded Question Answering
-
-- Context-aware document QA
-- Source-grounded responses
-- Configurable LLM providers
-- OpenRouter integration
-- Optional Groq provider
-- Context and prompt safety checks
-- Controlled LLM failure handling
-
-### 👤 Authentication & Isolation
-
-- JWT-based authentication
-- Secure password hashing using Argon2
-- User-level document ownership
-- User-isolated retrieval
-- Ownership validation for document operations
-
-### 🛡️ Security Controls
-
-- Authentication and authorization
-- User data isolation
-- Sensitive-data detection
-- Confidential-data redaction
-- Secret-data blocking
-- Prompt/context injection checks
-- Controlled model egress
-- Safe error handling
-- Security audit events
-
-### ⚙️ Reliability & Performance
-
-- Background document ingestion
-- Query response caching
-- Request timeouts
-- Controlled retries
-- Exponential backoff
-- Structured error handling
-- Health and readiness checks
-- Endpoint-specific API rate limiting
-
-### 📊 Evaluation & Observability
-
-- Retrieval benchmark dataset
-- Precision@K
-- Recall@K
-- Reciprocal Rank
-- Mean Reciprocal Rank (MRR)
-- Retrieval latency tracking
-- LLM latency tracking
-- Token and cost tracking
-- Structured failure logging
-- Request tracing
-- Retrieval evaluation across multiple strategies
-
----
-
-# 🏗️ System Architecture
-
-![Architecture](assets/architecture.png)
-
-The system is organized into separate frontend, API, retrieval, service, evaluation, and infrastructure layers.
-
----
-
-### High-Level Flow
+The application follows a simple RAG pipeline:
 
 ```text
-                    ┌──────────────────────┐
-                    │      Streamlit       │
-                    │      Frontend        │
-                    └──────────┬───────────┘
-                               │
-                               ▼
-                    ┌──────────────────────┐
-                    │       FastAPI        │
-                    │       Backend        │
-                    └──────────┬───────────┘
-                               │
-                ┌──────────────┼──────────────┐
-                │              │              │
-                ▼              ▼              ▼
-        ┌──────────────┐ ┌────────────┐ ┌──────────────┐
-        │Authentication│ │ Documents  │ │ Query        │
-        │& Security    │ │& Ingestion │ │ Service      │
-        └──────────────┘ └─────┬──────┘ └──────┬───────┘
-                               │               │
-                               ▼               ▼
-                         ┌───────────┐   ┌───────────────┐
-                         │  Qdrant   │   │   Retrieval   │
-                         │ Vector DB │   │    Layer      │
-                         └───────────┘   └───────┬───────┘
-                                                │
-                         ┌──────────────────────┼──────────────────────┐
-                         │                      │                      │
-                         ▼                      ▼                      ▼
-                  Semantic Search          BM25 Search          Hybrid Search
-                                                                  + RRF
-                                                                        │
-                                                                        ▼
-                                                               CrossEncoder
-                                                                Re-ranking
-                                                                        │
-                                                                        ▼
-                                                            Page Context Expansion
-                                                                        │
-                                                                        ▼
-                                                               Context Assembly
-                                                                        │
-                                                                        ▼
-                                                               LLM Provider
-                                                                        │
-                                                                        ▼
-                                                            Grounded Answer
-                                                              + Sources
+       PDF Upload
+           |
+           v
+      Text Extraction
+           |
+           v
+      Text Chunking
+           |
+           v
+    Generate Embeddings
+           |
+           v
+     Store in Qdrant
+           |
+           v
+     User Asks Question
+           |
+           v
+     Retrieve Relevant Text
+           |
+           v
+      Re-rank Results
+           |
+           v
+     Build Context
+           |
+           v
+       LLM Provider
+           |
+           v
+      Final Answer
 ```
 
----
+### 1. Document Processing
 
-## 🔎 Retrieval Pipeline
+When a PDF is uploaded, its text is extracted and divided into smaller chunks.
 
-The retrieval system is designed as a configurable multi-strategy pipeline rather than depending on a single search method.
+The current configuration uses approximately 1,000 characters per chunk with 200 characters of overlap.
 
-## 1. Document Processing
+### 2. Embedding Generation
 
-PDF documents are uploaded through the Streamlit interface and processed by the backend.
+Each text chunk is converted into a numerical vector using:
 
-The ingestion pipeline extracts document content, creates chunks, generates embeddings, and stores the resulting representations in Qdrant.
-```text
-PDF
- ↓
-Text Extraction
- ↓
-Recursive Chunking
- ↓
-Embeddings
- ↓
-Qdrant
-```
-The current chunking configuration uses recursive splitting with a chunk size of approximately 1000 characters and 200 characters of overlap.
+`BAAI/bge-small-en-v1.5`
 
-## 2. Semantic Retrieval
+These vectors help the application find information with similar meanings.
 
-Semantic retrieval uses dense vector embeddings to identify chunks that are conceptually similar to the user's query.
-```text
-BAAI/bge-small-en-v1.5
-```
-This approach is useful when the query and document use different wording but express similar concepts.
+### 3. Retrieval Methods
 
-## 3. BM25 Retrieval
+The application supports four retrieval configurations:
 
-BM25 provides keyword-based retrieval.
-This is particularly useful when a query contains:
+| Method | Purpose |
+|---|---|
+| Semantic Search | Finds information based on meaning. |
+| BM25 | Finds information based on keywords. |
+| Hybrid Search | Combines semantic and keyword search. |
+| Hybrid + CrossEncoder | Re-ranks retrieved results to improve relevance. |
 
-- Exact terminology
-- Technical names
-- Specific phrases
-- Keywords that may not be strongly represented by semantic similarity
+Hybrid search uses Reciprocal Rank Fusion (RRF) to combine results from semantic search and BM25.
 
-## 4. Hybrid Retrieval
+### 4. Context Expansion
 
-Hybrid retrieval combines semantic and BM25 candidates.
-The system uses Reciprocal Rank Fusion (RRF) to combine rankings from the different retrieval strategies.
-```text
-Semantic Search ─────┐
-                     ├──► Reciprocal Rank Fusion ──► Candidate Set
-BM25 Search ─────────┘
-```
-This provides a balance between semantic relevance and exact keyword matching.
+Sometimes an answer is spread across multiple chunks on the same page.
 
-## 5. CrossEncoder Re-ranking
+To handle this, the system can retrieve additional chunks from the same page and include them in the final context.
 
-The retrieved candidate set can then be passed through a CrossEncoder to obtain a more precise relevance ordering.
-```text
-Initial Retrieval
-       ↓
-Candidate Documents
-       ↓
-CrossEncoder
-       ↓
-Re-ranked Documents
-```
-The current reranking model is:
-```text
-cross-encoder/ms-marco-MiniLM-L-6-v2
-```
-The CrossEncoder is used as a ranking model rather than treating its raw score as a probability.
+### 5. Answer Generation
 
-## 6. Page-Level Context Expansion
+The retrieved information is passed to the configured LLM provider.
 
-During evaluation, a retrieval failure mode was identified where an answer could span multiple chunks from the same document page.
+The model uses this context to generate an answer related to the uploaded documents.
 
-For example:
-```text
-Retrieved Chunk
-      ↓
-Relevant information found
-      ↓
-Other chunks on same page
-      ↓
-Expanded context
-      ↓
-LLM
-```
-To improve context completeness, the final retrieval stage expands selected results with additional chunks from the same document page while preserving user/document ownership boundaries.
+## Retrieval Evaluation
 
-This helps the generation layer receive the complete local context required for multi-chunk answers.
+The retrieval system was tested using questions based on the Python Programming Handbook.
 
----
+The following metrics were used:
 
-## 📊 Retrieval Evaluation
-Retrieval quality was evaluated using a benchmark dataset containing representative questions over the Python Programming Handbook.
+- **Precision@5:** How many of the top five retrieved results are relevant.
+- **Recall@5:** How many relevant results are found in the top five.
+- **MRR:** How highly the first relevant result is ranked.
 
-The evaluation compares four retrieval configurations:
+### Benchmark Results
 
-- Semantic Search
-- BM25
-- Hybrid Search
-- Hybrid Search + CrossEncoder
-
-Metrics:
-
-- Precision@5
-- Recall@5
-- Mean Reciprocal Rank (MRR)
-
-Benchmark Results
-
-| Retrieval Strategy | Precision@5 | Recall@5 | MRR |
+| Retrieval Method | Precision@5 | Recall@5 | MRR |
 |---|---:|---:|---:|
-| Semantic | 0.20 | 0.75 | 0.617 |
-| BM25 | 0.24 | **0.85** | 0.383 |
-| Hybrid | 0.20 | 0.75 | **0.750** |
-| Hybrid + CrossEncoder | **0.22** | 0.80 | 0.642 |
+| Semantic Search | 0.20 | 0.75 | 0.617 |
+| BM25 | 0.24 | 0.85 | 0.383 |
+| Hybrid Search | 0.20 | 0.75 | 0.750 |
+| Hybrid + CrossEncoder | 0.22 | 0.80 | 0.642 |
 
-Observations
+### Key Observations
 
-The evaluation demonstrates that the retrieval strategies have different strengths:
+- BM25 achieved the highest Recall@5.
+- Hybrid Search achieved the highest MRR.
+- Hybrid + CrossEncoder provided a balanced retrieval result.
+- The evaluation helped identify cases where retrieving only one chunk was not enough to answer a question.
 
-- BM25 achieved the highest Recall@5 (0.85) in the benchmark.
-- Hybrid retrieval achieved the highest MRR (0.75).
-- Hybrid + CrossEncoder provided a balanced retrieval configuration, with 0.80 Recall@5 and 0.642 MRR.
-- Semantic retrieval provided useful conceptual matching but was not always sufficient for exact multi-page or keyword-heavy questions.
+*These results are specific to the current benchmark dataset.*
 
-The benchmark also exposed retrieval failure cases, which were used to identify and address multi-chunk context completeness issues.
+## System Architecture
 
-```text
-The reported numbers are from the project's current benchmark dataset and should be interpreted as evaluation evidence for this implementation rather than a universal accuracy claim.
-```
-
----
-
-# 🧪 Failure-Aware Evaluation
-
-The evaluation framework is not limited to a single aggregate score.
-
-The system records retrieval results and helps identify cases where:
-
-- Relevant pages are not retrieved
-- Only part of a multi-chunk answer is retrieved
-- Keyword retrieval outperforms semantic retrieval
-- Ranking differs between retrieval strategies
-- Re-ranking changes candidate ordering
-
-This makes evaluation part of the development workflow rather than an afterthought.
+The application is divided into the following main components:
 
 ```text
-Benchmark Query
-      ↓
-Retrieval Strategy
-      ↓
-Top-K Results
-      ↓
-Relevant Page Comparison
-      ↓
-Precision / Recall / MRR
-      ↓
-Failure Analysis
-      ↓
-Retrieval Improvements
+       Streamlit Frontend
+               |
+               v
+          FastAPI Backend
+               |
+       +-------+-------+
+       |       |       |
+       v       v       v
+     Auth   Document  Query
+            Service  Service
+               |       |
+               v       v
+            Qdrant  Retrieval
+                    Service
+                       |
+                       v
+                LLM Integration
+                       |
+                       v
+                  Final Answer
 ```
 
----
-
-## 🔐 Security & Privacy
-
-The application includes multiple controls intended to make the system safer for multi-user document workflows.
-
-Authentication
-
-- JWT-based authentication
-- Argon2 password hashing
-- Authenticated API access
-
-User Isolation
-
-Documents and retrieval operations are scoped to the authenticated user.
-
-This prevents one user's indexed documents from being returned during another user's retrieval request.
-
-Data Protection
-
-The application includes controls for:
-- Sensitive-data detection
-- Confidential-data redaction
-- Secret-data blocking
-- Controlled model egress
-
-Prompt / Context Protection
-
-The query pipeline includes checks intended to reduce the risk of malicious instructions embedded within retrieved document context.
-
-Auditability
-
-Security-relevant events are recorded through structured audit logging.
-
----
-
-## ⚙️ Reliability & Observability
-
-The system includes several mechanisms beyond the core RAG pipeline.
-
-Background Ingestion
-PDF ingestion runs as a background process so that document uploads do not require the frontend to wait for the entire indexing process synchronously.
-
-Document status is tracked throughout the ingestion lifecycle.
-
-Error Handling
-The backend uses:
-
-- Structured errors
-- Safe error responses
-- LLM failure handling
-- Request timeouts
-- Controlled retries
-- Exponential backoff
-
-Rate Limiting
-
-API endpoints use endpoint-specific rate limits to reduce abuse and uncontrolled request volume.
-
-Caching
-
-Frequently repeated queries can use response caching to reduce unnecessary LLM and retrieval work.
-
-Health Checks
-
-The backend provides health/readiness endpoints for deployment and operational checks.
-
-Metrics
-
-The system tracks operational information including:
-- Request latency
-- Retrieval latency
-- LLM latency
-- Token usage
-- Estimated cost
-- Failure events
-- Policy decisions
-- Request IDs
-
----
-
-## 🖥️ Application Screenshots
-
-## Dashboard
-
-![Dashboard](assets/dashboard.png)
-
-The dashboard provides an overview of the user's document knowledge base and application activity.
-
----
-
-## Knowledge Base
-
-![Knowledge Base](assets/Knowledgebase.png)
-
-Users can manage uploaded documents and monitor document processing status.
-
----
-
-## Document Upload
-
-![Document Upload](assets/Document_upload.png)
-
-The application supports uploading multiple PDF documents and tracking their indexing status.
-
----
-
-## Chat Interface
-
-![Chat](assets/Chat_Interface.png)
-
-Users can ask questions against their document knowledge base and select the retrieval strategy used for the query.
-
----
-
-## Chat Response
-
-![Response](assets/Chat_Response.png)
-
-Responses are generated using retrieved document context and include source references.
-
----
-
-## 🛠️ Technology Stack
+## Technology Stack
 
 | Category | Technology |
 |---|---|
@@ -487,26 +190,19 @@ Responses are generated using retrieved document context and include source refe
 | Backend | FastAPI |
 | Frontend | Streamlit |
 | Vector Database | Qdrant |
-| Database | SQLite + SQLAlchemy |
+| Database | SQLite, SQLAlchemy |
 | Embeddings | BAAI/bge-small-en-v1.5 |
-| Keyword Retrieval | BM25 |
-| Hybrid Retrieval | Semantic + BM25 |
-| Rank Fusion | Reciprocal Rank Fusion |
+| Keyword Search | BM25 |
+| Hybrid Search | Reciprocal Rank Fusion |
 | Re-ranking | CrossEncoder |
-| LLM Gateway | OpenRouter |
-| Optional LLM Provider | Groq |
-| Authentication | JWT |
-| Password Hashing | Argon2 |
-| Configuration | Pydantic Settings |
-| Containerization | Docker / Docker Compose |
-| Evaluation | Precision@K, Recall@K, MRR |
+| LLM Integration | OpenRouter, Groq |
+| Authentication | JWT, Argon2 |
+| Deployment | Docker, Docker Compose |
 
----
-
-## 📂 Project Structure
+## Project Structure
 
 ```text
-enterprise-rag-assistant/
+Enterprise-Knowledge-Assistant/
 │
 ├── app/
 │   ├── api/
@@ -524,282 +220,108 @@ enterprise-rag-assistant/
 │   └── vectorstore/
 │
 ├── frontend/
-│   ├── components/
-│   ├── state/
-│   ├── storage/
-│   ├── backend_client.py
-│   └── ui.py
-│
 ├── scripts/
-│
 ├── assets/
-├── data/
 ├── tests/
 │
-├── docker-compose.yml
-├── Dockerfile
-├── requirements.txt
-├── requirements.docker.txt
 ├── main.py
+├── requirements.txt
+├── Dockerfile
+├── docker-compose.yml
 └── README.md
 ```
 
----
+## Installation
 
-## ⚙️ Local Installation
+### 1. Clone the Repository
 
-1. Clone the Repository
-
-```text
-git clone https://github.com/boddetijayanth22/Enterprise-Knowledge-Assistant.git
-
+```bash
+git clone https://github.com/Aditya23-lab/Enterprise-Knowledge-Assistant.git
 cd Enterprise-Knowledge-Assistant
 ```
 
-2. Create a Virtual Environment
+### 2. Create a Virtual Environment
 
-```text
+```bash
 python -m venv .venv
 ```
 
-Windows
+Activate on Windows:
 
-```text
+```bash
 .venv\Scripts\activate
 ```
 
-Linux / macOS
+### 3. Install Dependencies
 
-```text
-source .venv/bin/activate
-```
-
-3. Install Dependencies
-
-```text
+```bash
 pip install -r requirements.txt
 ```
 
-4. Configure Environment Variables
-Create a .env file from the provided example:
+### 4. Configure Environment Variables
 
-```text
-cp .env.example .env
+```bash
+copy .env.example .env
 ```
-Configure the required application settings and LLM provider credentials.
 
-The application supports configurable LLM providers through the project's provider configuration.
+Add the required application settings and LLM provider credentials to the `.env` file.
 
----
+### 5. Start the Backend
 
-## ▶️ Running Locally
-
-Start the Backend
-
-```text
+```bash
 uvicorn main:app --reload
 ```
 
-The FastAPI backend runs on:
+Backend: `http://localhost:8000`
 
-```text
-http://localhost:8000
-```
+### 6. Start the Frontend
 
-Start the Frontend
-In a separate terminal:
+Open another terminal:
 
-```text
+```bash
 streamlit run frontend/ui.py
 ```
 
-The Streamlit application will be available through the URL displayed by Streamlit.
+## Docker Deployment
 
----
+Run the application using:
 
-## 🐳 Docker Deployment
-The project includes Docker-based deployment for the application services.
-
-Start the complete stack with:
-
-```text
+```bash
 docker compose up --build
 ```
-The deployment includes:
 
-```text
-Streamlit
-    │
-    ▼
-FastAPI
-    │
-    ├── SQLite
-    │
-    └── Qdrant
-```
-Qdrant uses persistent storage through the configured Docker volume.
+Stop the application:
 
-To stop the stack:
-
-```text
+```bash
 docker compose down
 ```
 
----
-
-## 🚀 Usage
+## Usage
 
 1. Start the application.
-2. Authenticate with your account.
+2. Log in to your account.
 3. Upload one or more PDF documents.
-4. Wait for document indexing to complete.
+4. Wait for document processing to finish.
 5. Open the chat interface.
-6. Select the desired retrieval strategy.
-7. Ask a question about the uploaded documents.
-8. Review the generated answer and source references.
-9. Use the dashboard and knowledge base to manage documents and sessions.
+6. Select a retrieval method.
+7. Ask questions about your documents.
+8. Review the generated answer and its sources.
 
-## 🔬 Evaluation
+## Future Improvements
 
-The retrieval benchmark can be executed using the project's evaluation script.
+- Improve retrieval for questions involving multiple pages.
+- Expand the evaluation dataset.
+- Support more document formats.
+- Explore AI agents and MCP integration.
+- Improve retrieval accuracy and response quality.
 
-Example:
-```text
-python -m scripts.evaluate_retrieval \
-  --owner-id 3 \
-  --document "Python Programming Handbook.pdf" \
-  --k 5
-```
+## Known Limitations
 
-Available retrieval modes include:
-```text
-semantic
-bm25
-hybrid
-hybrid_reranker
-```
-The evaluation framework calculates retrieval metrics against the benchmark dataset and provides results for comparing retrieval strategies.
+- The current application primarily supports PDF documents.
+- The evaluation dataset is limited.
+- Retrieval quality can vary depending on document structure and query type.
+- SQLite and local Qdrant are used in the current setup.
 
----
+## License
 
-## 🧩 API Architecture
-
-The backend is implemented using FastAPI and follows a modular service-oriented structure.
-
-Major responsibilities include:
-```text
-API Layer
-   ↓
-Authentication
-   ↓
-Service Layer
-   ↓
-Retrieval / Ingestion / LLM Services
-   ↓
-Persistence / Vector Database
-```
-
-The backend provides functionality for:
-
-- Authentication
-- Document upload
-- Document management
-- Document status
-- Retrieval
-- Question answering
-- Dashboard metrics
-- Health/readiness checks
-
-The production configuration also controls API documentation exposure based on the deployment environment.
-
----
-
-# 🔭 Future Directions
-
-The current repository represents the **frozen V2 Enterprise Knowledge Assistant**.
-
-Potential future directions include:
-
-- Agentic workflows
-- MCP-based tool integration
-- Automated workflows
-- Advanced document modalities
-- More advanced retrieval evaluation
-- Tool-using AI assistants
-- Multi-step reasoning workflows
-
-These capabilities are intentionally outside the current V2 scope.
-
----
-
-# ⚠️ Known Limitations
-
-This project is **production-inspired rather than a fully managed production SaaS platform**.
-
-Current limitations include:
-
-- SQLite is used for application-level relational persistence.
-- Qdrant is deployed as part of the application environment rather than as a managed vector service.
-- Retrieval benchmark coverage is limited to the current evaluation dataset.
-- Retrieval quality varies by query type and document structure.
-- Some questions requiring information across multiple pages may still require further retrieval research.
-- The current system primarily targets PDF-based knowledge bases.
-
-The benchmark results should therefore be interpreted within the scope of the current dataset and application.
-
----
-
-# 🎯 Engineering Goals
-
-The project focuses on several practical RAG engineering problems:
-
-```text
-                    ┌──────────────────────┐
-                    │  Reliable Retrieval  │
-                    └──────────┬───────────┘
-                               │
-        ┌──────────────────────┼──────────────────────┐
-        ▼                      ▼                      ▼
-  Search Quality          Context Quality       Evaluation
-        │                      │                      │
-        ▼                      ▼                      ▼
- Semantic + BM25        Page Context          Precision
- Hybrid + RRF           Expansion             Recall
- CrossEncoder                                 MRR
-        │                      │                      │
-        └──────────────────────┼──────────────────────┘
-                               ▼
-                     Grounded Generation
-                               │
-                               ▼
-                   Secure Document Assistant
-```
-The emphasis is on measuring retrieval behavior, identifying failure modes, and engineering around those failures rather than treating an LLM call as the entire RAG system.
-
----
-
-## 📜 License
-
-This project is licensed under the MIT License.
-
----
-
-## 👨‍💻 Author
-
-**B. Jayanth**
-
-B.Tech — Computer Science & Engineering (AI/ML)
-
-Interested in:
-
-- Artificial Intelligence
-- Generative AI
-- Retrieval-Augmented Generation
-- AI Agents
-- LLM Applications
-
----
-
-<p align="center">
-  ⭐ If you found this project useful, consider giving the repository a star.
-</p>
+This project is distributed under the MIT License. Please retain the original license and copyright notices.
